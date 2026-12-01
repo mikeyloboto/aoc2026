@@ -1,5 +1,4 @@
 import * as fs from "fs";
-import { utf16EncodeAsString } from "typescript/unstable/ast";
 
 fs.readFile("input", "utf-8", (err, data) => {
 	if (err) return;
