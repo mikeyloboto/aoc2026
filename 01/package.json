@@ -2,8 +2,8 @@
   "name": "01",
   "version": "1.0.0",
   "description": "",
-  "type": "commonjs",
-  "main": "index.js",
+  "type": "module",
+  "main": "partone.ts",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
