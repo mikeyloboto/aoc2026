@@ -10,7 +10,8 @@
   "dependencies": {
     "@types/node": "^26.6.11",
     "image-js": "^1.7.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "z3-solver": "^5.5.0"
   },
   "allowScripts": {
     "skia-canvas@3.0.8": true
