@@ -9,6 +9,7 @@ const points: {
 
 function getPointsCoordinates(point: string): { x: number; y: number } {
 	const pt = points.find((p) => p.name === point)!;
+	console.log({ point, pt });
 	if (pt.known) {
 		return pt.location!;
 	}

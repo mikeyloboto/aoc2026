@@ -9,6 +9,10 @@
   },
   "dependencies": {
     "@types/node": "^26.6.11",
+    "image-js": "^1.7.1",
     "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "skia-canvas@3.0.8": true
   }
 }
