@@ -119,7 +119,19 @@ fs.readFile('input', 'utf-8', async (err, data) => {
 				break;
 		}
 	}
-	console.log(await solver.check());
-	console.log(await solver.model().eval(Real.const('X_X')).toString());
-	console.log(await solver.model().eval(Real.const('X_Y')).toString());
+	// console.log(await solver.check());
+	await solver.check();
+	const targetVar = 'X';
+	console.log(
+		await solver
+			.model()
+			.eval(Real.const(`${targetVar}_X`))
+			.toString()
+	);
+	console.log(
+		await solver
+			.model()
+			.eval(Real.const(`${targetVar}_Y`))
+			.toString()
+	);
 });
