@@ -1,6 +1,24 @@
 import * as fs from 'fs';
 
-fs.readFile('testinput', 'utf-8', (err, data) => {
+const iterationMap: {
+	len: number;
+	copylen: number;
+	origin: { start: number; end: number };
+	copy: { start: number; end: number };
+}[] = [];
+
+function findOrigin(sourceString: string, targetIndex: number): number {
+	if (targetIndex < sourceString.length) return targetIndex;
+
+	const ri = iterationMap.find(
+		(a) => targetIndex <= a.copy.end && targetIndex >= a.copy.start
+	);
+	const rotatedOffset = ri!.copy.end - targetIndex + ri!.origin.start;
+	if (rotatedOffset < sourceString.length) return rotatedOffset;
+	else return findOrigin(sourceString, rotatedOffset);
+}
+
+fs.readFile('input', 'utf-8', (err, data) => {
 	if (err) return;
 	const reallen = 100000000000000;
 	const input: string[] = data.trim().split('\n');
@@ -12,33 +30,29 @@ fs.readFile('testinput', 'utf-8', (err, data) => {
 	let pool = seed.split('');
 	let preoffset = 1;
 	let offset = 1;
-	let sum = 0;
+	let sum = seed.length;
 
 	while (true) {
 		sum += preoffset;
+		iterationMap.push({
+			len: sum,
+			copylen: preoffset,
+			origin: { start: preoffset - 1, end: preoffset * 2 - 2 },
+			copy: { start: sum - preoffset, end: sum - 1 }
+		});
 		if (sum > start + len) {
-			console.log({ sum, preoffset });
 			break;
 		} else preoffset += 1;
 	}
 
 	const newTarget = sum - start + preoffset;
-	console.log({ newTarget });
 
-	let testLen = seed.length;
-	let testIter = 1;
-	while (true) {
-		testLen += testIter;
-		testIter += 1;
+	const finStr: string[] = [];
 
-		console.log({
-			testLen,
-			testIter,
-			test: seed.length + (testIter * (testIter - 1)) / 2
-		});
-
-		if (testIter > 10) break;
+	for (let i = start; i < start + len; i++) {
+		const newIndex = findOrigin(seed, i);
+		finStr.push(seed[newIndex]);
 	}
 
-	console.log(sum - start + len);
+	console.log(finStr.join(''));
 });
