@@ -372,15 +372,13 @@ fs.readFile('input', 'utf-8', (err, data) => {
 		.trim()
 		.split('\n')
 		.map((row) => row.split(''));
-	console.log('\n\n\n');
-	printMap(traces);
-	console.log('\n\n\n');
+	//printMap(traces);
 	while (true) {
 		const oldMap = traces.map((row) => row.join('')).join('');
 		fillMap(traces);
 		if (oldMap === traces.map((row) => row.join('')).join('')) break;
 	}
-	printMap(traces);
+	//printMap(traces);
 	// Calc
 
 	let timeSum = 0;
@@ -391,14 +389,10 @@ fs.readFile('input', 'utf-8', (err, data) => {
 		});
 	});
 
-	console.log('\n\n\n');
-
 	let unfilled = countUnfilled(traces);
 	const solution = checkGraph(traces, 2, [0, 1], [0, 0], [0, 0]);
-	console.log(`Unfilled: ${unfilled}`);
-	console.log(timeSum);
 	if (solution) {
-		printMap(solution);
+		//printMap(solution);
 		let solSum = 0;
 		solution.forEach((row, i) => {
 			row.forEach((cell, j) => {
