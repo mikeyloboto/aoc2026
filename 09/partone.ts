@@ -1,4 +1,3 @@
-import { X509Certificate } from 'crypto';
 import * as fs from 'fs';
 
 function printMap(pmap: string[][]) {
@@ -96,7 +95,7 @@ function getTime(trace: string): number {
 	return traceTime[traceAlpha.indexOf(trace)];
 }
 
-fs.readFile('input', 'utf-8', (err, data) => {
+fs.readFile('testinput', 'utf-8', (err, data) => {
 	if (err) return;
 	const traces: string[][] = data
 		.trim()
