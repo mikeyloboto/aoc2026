@@ -106,8 +106,13 @@ function checkGraph(
 	depth: number,
 	pos: [number, number],
 	prevPos: [number, number],
-	startPos: [number, number]
+	startPos: [number, number],
+	untraceable: number
 ): string[][] | undefined {
+	const targetDep = map.length * map[0].length + 1 - untraceable;
+	// Early loop term
+	if (pos[0] === startPos[0] && pos[1] === startPos[1] && depth < targetDep)
+		return undefined;
 	// Hit loop
 	if (depth > map.length * map[0].length) return undefined;
 	// Went out of bounds
@@ -125,7 +130,7 @@ function checkGraph(
 		pos[0] === startPos[0] &&
 		pos[1] === startPos[1] &&
 		countUnfilled(map) === 0 &&
-		depth + countUntraceable(map) === map.length * map[0].length + 1
+		depth === targetDep
 	) {
 		return map;
 	}
@@ -139,7 +144,8 @@ function checkGraph(
 						depth + 1,
 						[pos[0] + 1, pos[1]],
 						pos,
-						startPos
+						startPos,
+						untraceable
 					);
 				} else {
 					return checkGraph(
@@ -147,7 +153,8 @@ function checkGraph(
 						depth + 1,
 						[pos[0] - 1, pos[1]],
 						pos,
-						startPos
+						startPos,
+						untraceable
 					);
 				}
 			case '-':
@@ -157,7 +164,8 @@ function checkGraph(
 						depth + 1,
 						[pos[0], pos[1] + 1],
 						pos,
-						startPos
+						startPos,
+						untraceable
 					);
 				} else {
 					return checkGraph(
@@ -165,7 +173,8 @@ function checkGraph(
 						depth + 1,
 						[pos[0], pos[1] - 1],
 						pos,
-						startPos
+						startPos,
+						untraceable
 					);
 				}
 			case 'L':
@@ -175,7 +184,8 @@ function checkGraph(
 						depth + 1,
 						[pos[0], pos[1] + 1],
 						pos,
-						startPos
+						startPos,
+						untraceable
 					);
 				} else {
 					return checkGraph(
@@ -183,7 +193,8 @@ function checkGraph(
 						depth + 1,
 						[pos[0] - 1, pos[1]],
 						pos,
-						startPos
+						startPos,
+						untraceable
 					);
 				}
 			case 'J':
@@ -193,7 +204,8 @@ function checkGraph(
 						depth + 1,
 						[pos[0], pos[1] - 1],
 						pos,
-						startPos
+						startPos,
+						untraceable
 					);
 				} else {
 					return checkGraph(
@@ -201,7 +213,8 @@ function checkGraph(
 						depth + 1,
 						[pos[0] - 1, pos[1]],
 						pos,
-						startPos
+						startPos,
+						untraceable
 					);
 				}
 			case 'F':
@@ -211,7 +224,8 @@ function checkGraph(
 						depth + 1,
 						[pos[0], pos[1] + 1],
 						pos,
-						startPos
+						startPos,
+						untraceable
 					);
 				} else {
 					return checkGraph(
@@ -219,7 +233,8 @@ function checkGraph(
 						depth + 1,
 						[pos[0] + 1, pos[1]],
 						pos,
-						startPos
+						startPos,
+						untraceable
 					);
 				}
 			case '7':
@@ -229,7 +244,8 @@ function checkGraph(
 						depth + 1,
 						[pos[0], pos[1] - 1],
 						pos,
-						startPos
+						startPos,
+						untraceable
 					);
 				} else {
 					return checkGraph(
@@ -237,7 +253,8 @@ function checkGraph(
 						depth + 1,
 						[pos[0] + 1, pos[1]],
 						pos,
-						startPos
+						startPos,
+						untraceable
 					);
 				}
 		}
@@ -256,78 +273,64 @@ function checkGraph(
 			pos[0] < map.length - 1 && '|JL'.includes(map[pos[0] + 1][pos[1]])
 		];
 
-		const options = new Set<string>();
+		let options: string[] = [];
 		const sumConn = +conn[0] + +conn[1] + +conn[2] + +conn[3];
 		if (sumConn > 2) return undefined;
 		if (sumConn === 2) {
 			if (conn[0] && conn[1]) {
-				options.add('-');
+				options.push('-');
 			} else if (conn[0] && conn[2]) {
-				options.add('J');
+				options.push('J');
 			} else if (conn[0] && conn[3]) {
-				options.add('7');
+				options.push('7');
 			} else if (conn[1] && conn[2]) {
-				options.add('L');
+				options.push('L');
 			} else if (conn[1] && conn[3]) {
-				options.add('F');
+				options.push('F');
 			} else if (conn[2] && conn[3]) {
-				options.add('|');
+				options.push('|');
 			}
 		} else if (sumConn === 1) {
 			if (conn[0]) {
-				options.add('-');
-				options.add('J');
-				options.add('7');
+				options.push('-', 'J', '7');
 			}
 			if (conn[1]) {
-				options.add('-');
-				options.add('L');
-				options.add('F');
+				options.push('-', 'L', 'F');
 			}
 			if (conn[2]) {
-				options.add('|');
-				options.add('J');
-				options.add('L');
+				options.push('|', 'J', 'L');
 			}
 			if (conn[3]) {
-				options.add('|');
-				options.add('7');
-				options.add('F');
+				options.push('|', '7', 'F');
 			}
 		} else {
-			options.add('-');
-			options.add('|');
-			options.add('J');
-			options.add('7');
-			options.add('L');
-			options.add('F');
+			options.push('-', '|', 'J', '7', 'L', 'F');
 		}
 		if (block[0]) {
-			options.delete('-');
-			options.delete('J');
-			options.delete('7');
+			options = options.filter((op) => !'-J7'.includes(op));
 		}
 		if (block[1]) {
-			options.delete('-');
-			options.delete('L');
-			options.delete('F');
+			options = options.filter((op) => !'-LF'.includes(op));
 		}
 		if (block[2]) {
-			options.delete('|');
-			options.delete('J');
-			options.delete('L');
+			options = options.filter((op) => !'|JL'.includes(op));
 		}
 		if (block[3]) {
-			options.delete('|');
-			options.delete('7');
-			options.delete('F');
+			options = options.filter((op) => !'|7F'.includes(op));
 		}
 
 		for (const opt of options) {
 			const newMap = copyTraces(map);
 			newMap[pos[0]][pos[1]] = opt;
-			completeMap(newMap);
-			const test = checkGraph(newMap, depth, pos, prevPos, startPos);
+			//completeMap(newMap);
+			const test = checkGraph(
+				newMap,
+				depth,
+				pos,
+				prevPos,
+				startPos,
+				untraceable
+			);
 			if (test) return test;
 		}
 	}
@@ -390,7 +393,12 @@ fs.readFile('input', 'utf-8', (err, data) => {
 	});
 
 	let unfilled = countUnfilled(traces);
-	const solution = checkGraph(traces, 2, [0, 1], [0, 0], [0, 0]);
+	const untraceable = countUntraceable(traces);
+	console.log('Unfilled: ', unfilled);
+	printMap(traces);
+	console.time('fill');
+	const solution = checkGraph(traces, 2, [0, 1], [0, 0], [0, 0], untraceable);
+	console.timeEnd('fill');
 	if (solution) {
 		//printMap(solution);
 		let solSum = 0;
